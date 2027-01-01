@@ -1,0 +1,36 @@
+# Draws the room again every hour and puts it on the branch `room`, always as one commit, so that `main` keeps a clean history.
+name: room
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency: room
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: node test.mjs
+      # No answer from GitHub or Open-Meteo: the last picture stays, and nobody gets an email about it.
+      - run: node draw.mjs
+        id: draw
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - if: steps.draw.outcome == 'success'
+        run: |
+          cd out
+          git init -q -b room
+          git add .
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm 'Draw the room'
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" room
+      # GitHub stops a schedule after 60 quiet days in a public repo; this starts the count again.
+      - run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/room.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
