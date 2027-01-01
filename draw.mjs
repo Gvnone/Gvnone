@@ -241,9 +241,8 @@ image{image-rendering:pixelated}
 .rain{animation:fall .6s steps(25) infinite}.snow{animation:fall 7s steps(50) infinite}.slow{animation-duration:12s}@keyframes fall{to{transform:translateY(50px)}}
 .fog{animation:fog steps(56) infinite}@keyframes fog{to{transform:translateX(-56px)}}
 .flash{opacity:0;animation:flash 9s steps(1) infinite}@keyframes flash{62%{opacity:.75}63%{opacity:0}65%{opacity:.5}66%{opacity:0}}
-.one{animation:swap 12s steps(1) infinite}.two{opacity:0;animation:swap 12s -6s steps(1) infinite}@keyframes swap{0%{opacity:1}50%{opacity:0}}
 .blink{opacity:0;animation:blink 5s steps(1) infinite}@keyframes blink{94%{opacity:1}97%{opacity:0}}
-.cursor{animation:swap 1.2s steps(1) infinite}
+.cursor{animation:swap 1.2s steps(1) infinite}@keyframes swap{0%{opacity:1}50%{opacity:0}}
 .a{animation:swap 1.6s steps(1) infinite}.b{opacity:0;animation:swap 1.6s -.8s steps(1) infinite}
 .z{opacity:0;animation:z 4s steps(8) infinite}@keyframes z{0%{opacity:0;transform:translate(0,4px)}20%{opacity:1}80%{opacity:1}to{opacity:0;transform:translate(5px,-9px)}}
 .breath{animation:breath 4s steps(1) infinite}@keyframes breath{50%{transform:translateY(1px)}}
@@ -276,12 +275,10 @@ export function room(now) {
       `<path fill="${{ day: '#e7dfd0', dusk: '#a88f90', night: '#6f6a78' }[time]}" d="M27 0h2v50h-2zM0 24h56v2H0z"/></g>`);
   }
 
-  // the name board: two texts that take turns
-  ['GANDUULGA GANSUKH', 'FULL-STACK DEVELOPER'].forEach((s, i) => {
-    const g = grid(W, ROOM), x = 90 + Math.floor((120 - s.length * 6 + 1) / 2);
-    big(g, s, x, 17, LED[1]); big(g, s, x, 16, LED[0]);
-    parts.push(`<g class="${i ? 'two' : 'one'}">${svg(g)}</g>`);
-  });
+  // the name board
+  const name = grid(W, ROOM);
+  for (const y of [1, 0]) big(name, 'GANDUULGA GANSUKH', 99, 16 + y, LED[y]);
+  parts.push(svg(name));
 
   // the screen: the latest public commits, going round
   const lines = now.commits.flatMap(({ repo, text }) => [['#ffb547', repo], ...wrap(text, 84).map((s) => ['#7df0a0', s]), ['', '']]);
